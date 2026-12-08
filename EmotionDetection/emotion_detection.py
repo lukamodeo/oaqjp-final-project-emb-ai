@@ -7,8 +7,13 @@ def emotion_detector(text_to_analyze):
     json_obj = { "raw_document": { "text": text_to_analyze } }
 
     response = requests.post(url, json=json_obj, headers=headers, timeout=300)
-    
-    formatted_response = json.loads(response.text)
-    emotions = formatted_response["emotionPredictions"][0]["emotion"]
-    emotions['dominant_emotion'] = max(emotions, key=emotions.get)
+
+    # If the response status code is 400 return the same dictionary, but with values for all keys being None
+    if response.status_code == 400:
+        emotions = {'anger': None, 'disgust': None, 'fear': None, 'joy': None, 'sadness': None, 'dominant_emotion': None}
+    else:    
+        formatted_response = json.loads(response.text)
+        emotions = formatted_response["emotionPredictions"][0]["emotion"]
+        emotions['dominant_emotion'] = max(emotions, key=emotions.get)
+
     return emotions
